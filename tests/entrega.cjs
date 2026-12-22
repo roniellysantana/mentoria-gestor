@@ -100,8 +100,8 @@ function ok(msg){console.log('PASS',msg); checks.push(msg);}
     await capturas('edicao');
     await p.fill('#meta_semanal_sessoes','0');
     await btn('Salvar alterações').click();
-    assert(await p.locator('#meta_semanal_sessoes').evaluate(e=>e===document.activeElement));
     await p.locator('#erro-meta_semanal_sessoes').waitFor({state:'visible'});
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'meta_semanal_sessoes');
     await salvarTela('erro-meta',360);
     await p.fill('#meta_semanal_sessoes','15');
     await p.setInputFiles('#edital',{name:'grande.pdf',mimeType:'application/pdf',buffer:Buffer.alloc(6291456)});

@@ -6,7 +6,7 @@ export function validarCampo(campo) {
   if (v.badInput) motivo = 'Informe um valor válido.';
   else if (v.valueMissing || (campo.required && campo.type !== 'password' && !campo.value.trim())) motivo = 'Preencha este campo.';
   else if (v.typeMismatch) motivo = 'Informe um e-mail válido, como nome@exemplo.com.';
-  else if (v.rangeUnderflow || v.rangeOverflow || v.stepMismatch) motivo = 'Informe um número inteiro de sessões a partir de 1.';
+  else if (v.rangeUnderflow || v.rangeOverflow || v.stepMismatch) motivo = 'Informe pelo menos 1 sessão, em número inteiro.';
   else if (arquivo && (!/\.pdf$/i.test(arquivo.name) || (arquivo.type && arquivo.type !== 'application/pdf'))) motivo = 'Selecione um arquivo PDF.';
   else if (arquivo && arquivo.size > 5 * 1024 * 1024) motivo = 'O PDF deve ter até 5 MB.';
   else if (campo.form?.hasAttribute('data-plano')) {
@@ -31,6 +31,9 @@ export function prepararEnvio(form, confirmar) {
   ocupado.setAttribute('role','status');
   form.append(ocupado);
   form.addEventListener('focusout', event => {
+    // Um aviso entre pointerdown e click pode deslocar o botão antes do envio.
+    // Ao passar o foco para o botão, deixe a validação a cargo de submit.
+    if (event.relatedTarget?.closest('button, a')) return;
     if (event.target.matches('[data-campo]')) validarCampo(event.target);
   });
   form.addEventListener('input', event => {
