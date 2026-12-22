@@ -15,7 +15,7 @@ class Auth
     public static function exigirLogin(): void
     {
         if (!self::autenticado()) {
-            header('Location: /meu-projeto-web/public/login');
+            header('Location: ' . url('/login'));
             exit;
         }
     }

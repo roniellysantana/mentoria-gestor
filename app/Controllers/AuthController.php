@@ -1,81 +1,39 @@
 <?php
-
 class AuthController extends Controller
 {
-    private Usuario $usuarioModel;
-
-    public function __construct()
-    {
-        $database = new Database();
-        $conexao = $database->conectar();
-
-        $this->usuarioModel = new Usuario($conexao);
-    }
-
     public function login(): void
     {
-        if (isset($_SESSION['usuario'])) {
-            header('Location: /meu-projeto-web/public/');
+        if (Auth::autenticado()) {
+            header('Location: ' . url());
             exit;
         }
-
-        $data = [
-            'title' => 'Login | MentoriaGestor',
-            'erro' => null
-        ];
-
-        $this->view('auth/login', $data);
+        $this->view('auth/login', ['title'=>'Entrar', 'email'=>'', 'erros'=>[]]);
     }
 
     public function autenticar(): void
     {
-        $email = trim($_POST['email'] ?? '');
-        $senha = $_POST['senha'] ?? '';
-
-        if ($email === '' || $senha === '') {
-            $this->view('auth/login', [
-                'title' => 'Login | MentoriaGestor',
-                'erro' => 'Informe o e-mail e a senha.'
-            ]);
-
-            return;
+        $email = post('email');
+        $senha = is_string($_POST['senha'] ?? null) ? $_POST['senha'] : '';
+        $erros = [];
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $erros['email'] = 'Informe um e-mail válido.';
+        if ($senha === '') $erros['senha'] = 'Informe sua senha.';
+        if (!$erros) {
+            $alvo = new Usuario((new Database())->conectar());
+            $u = $alvo->buscarPorEmail($email);
+            if ($u && $u['status'] === 'ativo' && password_verify($senha, $u['senha'])) {
+                session_regenerate_id(true);
+                $_SESSION['usuario'] = array_intersect_key($u,array_flip(['id','nome','email','perfil']));
+                voltar('/', 'Acesso realizado com sucesso.');
+            }
+            $erros['senha'] = 'Confira seu e-mail e sua senha e tente novamente.';
         }
-
-        $usuario = $this->usuarioModel->buscarPorEmail($email);
-
-        if (
-            !$usuario ||
-            $usuario['status'] !== 'ativo' ||
-            !password_verify($senha, $usuario['senha'])
-        ) {
-            $this->view('auth/login', [
-                'title' => 'Login | MentoriaGestor',
-                'erro' => 'E-mail ou senha inválidos.'
-            ]);
-
-            return;
-        }
-
-        session_regenerate_id(true);
-
-        $_SESSION['usuario'] = [
-            'id' => $usuario['id'],
-            'nome' => $usuario['nome'],
-            'email' => $usuario['email'],
-            'perfil' => $usuario['perfil']
-        ];
-
-        header('Location: /meu-projeto-web/public/');
-        exit;
+        $this->view('auth/login', ['title'=>'Entrar','email'=>$email,'erros'=>$erros]);
     }
 
     public function logout(): void
     {
         $_SESSION = [];
-
-        session_destroy();
-
-        header('Location: /meu-projeto-web/public/login');
-        exit;
+        session_regenerate_id(true);
+        voltar('/login','Você saiu da conta.');
     }
 }

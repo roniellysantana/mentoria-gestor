@@ -1,56 +1,16 @@
-<section class="pagina pagina-login">
-
-    <div class="login-container">
-
-        <div class="login-cabecalho">
-            <h2>Entrar no MentoriaGestor</h2>
-            <p>Informe seu e-mail e senha para acessar o sistema.</p>
-        </div>
-
-        <?php if (!empty($erro)): ?>
-
-            <div class="mensagem mensagem-erro">
-                ⚠ <?= htmlspecialchars($erro) ?>
-            </div>
-
-        <?php endif; ?>
-
-        <form
-            class="formulario"
-            method="POST"
-            action="/meu-projeto-web/public/login"
-        >
-
-            <div class="campo">
-                <label for="email">E-mail</label>
-
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    required
-                    autocomplete="email"
-                >
-            </div>
-
-            <div class="campo">
-                <label for="senha">Senha</label>
-
-                <input
-                    type="password"
-                    id="senha"
-                    name="senha"
-                    required
-                    autocomplete="current-password"
-                >
-            </div>
-
-            <button class="botao botao-login" type="submit">
-                Entrar
-            </button>
-
-        </form>
-
-    </div>
-
-</section>
+<div class="login">
+  <section class="apresentacao" aria-label="MentoriaGestor">
+    <div class="marca">Mentoria<span>Gestor</span></div>
+    <p class="chamada">Acompanhe cada quinzena de estudos.</p>
+    <p>Organize as metas dos alunos e acompanhe as ações de cada plano.</p>
+    <div class="amostra"><span class="rotulo">Plano quinzenal · Exemplo</span><strong>2 de 3 ações concluídas</strong>
+      <progress max="3" value="2" aria-label="Progresso de exemplo"></progress></div>
+  </section>
+  <form method="post" action="<?= e(url('/login')) ?>" class="pilha">
+    <h1>Acesse sua conta</h1>
+    <?php token(); resumo($erros);
+    campo('email','E-mail','email',$email,$erros,['required'=>true,'autocomplete'=>'username','maxlength'=>150]);
+    campo('senha','Senha','password','',$erros,['required'=>true,'autocomplete'=>'current-password']);
+    botao('Entrar',null,'','Entrando…'); ?>
+  </form>
+</div>

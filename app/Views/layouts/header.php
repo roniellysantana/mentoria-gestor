@@ -1,50 +1,30 @@
-<!DOCTYPE html>
+<?php $usuario = Auth::usuario(); $flash = $_SESSION['aviso'] ?? null; unset($_SESSION['aviso']); ?>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title><?= htmlspecialchars($title ?? 'MentoriaGestor') ?></title>
-
-    <link
-        rel="stylesheet"
-        href="/meu-projeto-web/public/css/style.css"
-    >
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><?= e($title ?? 'Início') ?> · MentoriaGestor</title>
+  <link rel="stylesheet" href="<?= e(url('/css/style.css')) ?>">
+  <script type="module" src="<?= e(url('/js/app.js')) ?>"></script>
 </head>
 <body>
-
+<a class="pular" href="#conteudo">Ir ao conteúdo</a>
+<?php if ($usuario): ?>
 <header class="topo">
-    <div class="container">
-        <h1 class="logo">MentoriaGestor</h1>
-
-        <?php if (isset($_SESSION['usuario'])): ?>
-
-            <nav class="menu">
-                <a href="/meu-projeto-web/public/">Início</a>
-
-                <?php if (in_array($_SESSION['usuario']['perfil'], ['administrador', 'mentor'], true)): ?>
-                    <a href="/meu-projeto-web/public/alunos">Alunos</a>
-                <?php endif; ?>
-
-                <a href="/meu-projeto-web/public/concursos">Concursos</a>
-                <a href="/meu-projeto-web/public/disciplinas">Disciplinas</a>
-                <a href="/meu-projeto-web/public/relatorios">Relatórios</a>
-
-                <span class="usuario-logado">
-                    <?= htmlspecialchars($_SESSION['usuario']['nome']) ?>
-                    (<?= htmlspecialchars(ucfirst($_SESSION['usuario']['perfil'])) ?>)
-                </span>
-
-                <a
-                    class="link-sair"
-                    href="/meu-projeto-web/public/logout"
-                >
-                    Sair
-                </a>
-            </nav>
-
-        <?php endif; ?>
-    </div>
+ <div class="limite barra">
+   <a class="marca" href="<?= e(url()) ?>">Mentoria<span>Gestor</span></a>
+   <nav aria-label="Principal">
+   <?php $secoes = ['/'=>'Início'] + (gestor()?['/alunos'=>'Alunos']:[]) + ['/relatorios'=>'Planos de ação'];
+   foreach ($secoes as $path=>$nome): ?>
+     <a href="<?= e(url($path)) ?>"><?= e($nome) ?></a>
+   <?php endforeach; ?>
+   </nav>
+   <div class="perfil"><span><?= e($usuario['nome']) ?></span>
+     <form method="post" action="<?= e(url('/logout')) ?>"><?php token(); botao('Sair',null,'sair','Saindo…'); ?></form>
+   </div>
+ </div>
 </header>
-
-<main class="container">
+<?php endif; ?>
+<main id="conteudo" class="limite <?= $usuario?'pagina':'acesso' ?>">
+<?php if ($flash) aviso($flash[1],$flash[0]); ?>

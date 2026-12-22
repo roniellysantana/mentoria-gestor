@@ -1,0 +1,58 @@
+name: Web III - interface e fluxos
+on:
+  push:
+    branches: [web-iii-entrega-1, main]
+    paths: ['app/**', 'public/**', 'tests/**', 'core/**', 'config/**', 'bin/**', 'database/**', '.github/workflows/web-iii.yml', 'docs/prototipo/prototipo.html']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  navegador:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, pdo_mysql, fileinfo
+          coverage: none
+      - name: Conferir sintaxe e extensões
+        run: |
+          php -v
+          php -r 'foreach (["pdo_mysql","mbstring","fileinfo"] as $e) if (!extension_loaded($e)) exit(1);'
+          find app core bin config public -name '*.php' -print0 | xargs -0 -n1 php -l
+          node --check docs/prototipo/figma/code.js
+          for f in public/js/*.js; do node --input-type=module --check < "$f"; done
+      - name: Iniciar banco descartável e carregar dados fictícios
+        run: |
+          sudo systemctl start mysql
+          export DB_HOST=127.0.0.1 DB_USER=root DB_PASS=root
+          echo DB_HOST=127.0.0.1 >> "$GITHUB_ENV"
+          echo DB_PASS=root >> "$GITHUB_ENV"
+          export DEMO_PASSWORD=$(openssl rand -hex 12)
+          echo "::add-mask::$DEMO_PASSWORD"
+          echo DEMO_PASSWORD="$DEMO_PASSWORD" >> "$GITHUB_ENV"
+          mysql -h 127.0.0.1 -u root -proot < database/mentoria_gestor.sql
+          mysql -h 127.0.0.1 -u root -proot mentoria_gestor < database/planos.sql
+          php bin/demonstracao.php
+      - name: Preparar Chromium e axe
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.56.1 axe-core@4.10.3
+          npx playwright install --with-deps chromium
+      - name: Testar formulários, acessibilidade e planos no Chromium
+        run: |
+          php -d display_errors=0 -d post_max_size=14M -d upload_max_filesize=6M -S 127.0.0.1:8091 -t public bin/servidor.php > /tmp/servidor.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8091/login -o /dev/null
+          node tests/entrega.cjs || { tail -40 /tmp/servidor.log; exit 1; }
+          cat evidencias/resultados.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: evidencias-mentoriagestor
+          path: evidencias/
+          if-no-files-found: warn
+          retention-days: 30

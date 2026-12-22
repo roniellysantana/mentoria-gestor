@@ -1,230 +1,96 @@
-# 🚀 Projeto Integrador – Disciplina: Projeto e Implementação de Sistemas para Web II
+# MentoriaGestor
 
-Bem-vindos ao repositório base do Projeto Integrador! Este documento reúne todas as diretrizes, requisitos mínimos, cronograma de entregas e critérios de avaliação necessários para o desenvolvimento do projeto ao longo do semestre.
+**Projeto e Implementação de Sistemas para Web III · UNIVASF · ADS**
 
----
+Entrega 1 — Planejamento e interface responsiva. Trabalho individual de Ronielly Santana Coelho.
 
-## 📅 Apresentação e Dinâmica de Trabalho
-O objetivo do Projeto Integrador é proporcionar uma experiência prática de desenvolvimento de aplicações web completas e funcionais, aplicando de forma incremental os conhecimentos adquiridos na disciplina.
+[Abrir a versão de Web III](https://github.com/roniellysantana/mentoria-gestor/tree/web-iii-entrega-1) · [Histórias e prioridades](./docs/kanban.md) · [Protótipo](./docs/prototipo/README.md) · [Testes e acessibilidade](./docs/testes/README.md) · [Versão de Web II](https://github.com/roniellysantana/mentoria-gestor/tree/0a08bee663157fb9086358c2f543d9a01e676bb7)
 
-* **Formação de Equipes:** O projeto deve ser desenvolvido em duplas (ou individualmente, conforme autorização), definidas nas semanas iniciais.
-* **Desenvolvimento Incremental:** O sistema será construído gradualmente. Cada entrega parcial servirá como base direta para a etapa seguinte.
-* **Temas Livres:** As equipes têm liberdade para escolher o escopo do sistema (Ex: Controle de Estoque, Gestão Escolar, Clínicas, Eventos, Finanças), desde que validado previamente com o professor.
+## Que problema o sistema resolve?
 
----
+Depois de cada relatório, o mentor combina ações com o aluno. Na versão de Web II, o cadastro mostrava somente o último PDF anexado. Ficava difícil descobrir quais orientações da quinzena anterior o aluno conseguiu seguir.
 
-## 🛠️ Tecnologias Obrigatórias
-Para a construção do ecossistema de software, todas as equipes deverão utilizar estritamente o seguinte *tech stack*:
+Nesta versão, a equipe pode buscar um aluno, conferir sua meta e registrar um plano com ações e prazos. O aluno consulta o próprio histórico, marca tarefas e anota dificuldades. Na análise seguinte, o mentor pode reaproveitar uma pendência sem apagar o registro anterior.
 
-* **Backend:** PHP (Orientado a Objetos).
-* **Arquitetura:** MVC (*Model-View-Controller*).
-* **Banco de Dados:** PostgreSQL ou MySQL.
-* **Controle de Versão:** Git & GitHub.
-* **Ambiente Local:** Docker, XAMPP ou WampServer.
+| Perfil | O que experimentar |
+| --- | --- |
+| Mentor e administrador | Cadastrar e editar alunos, alterar metas, anexar edital e plano em PDF, consultar o histórico e criar planos |
+| Aluno com matrícula vinculada | Ver as próprias tarefas, marcar ou desfazer a conclusão e registrar observações |
 
----
+## Como executar em uma base local de demonstração
 
-## 📋 Requisitos Mínimos do Sistema
-Independentemente do tema escolhido, a versão final da aplicação deverá conter:
+Use PHP 8.3 com PDO MySQL, mbstring e fileinfo, MySQL 8, Git e um navegador atualizado. A aplicação usa MVC, HTML5, CSS e módulos JavaScript. Não é necessário instalar dependências de Node para usar o sistema.
 
-- [x] Arquitetura MVC devidamente isolada e estruturada.
-- [x] Mecanismo de persistência conectado via PDO a um Banco de Dados Relacional.
-- [x] Sistema próprio de gerenciamento de Rotas amigáveis.
-- [x] Operações CRUD completas para a entidade principal do escopo.
-- [x] Validações básicas de formulários.
-- [x] Sistema de Autenticação completo (*Login* e *Logout*).
-- [x] Controle de Sessões ativo e persistência de estado segura.
-- [x] Controle de acesso baseado em Perfis (Mínimo: *Administrador* e *Usuário Comum*).
-- [x] Funcionalidade de manipulação e *upload* de arquivos.
-- [x] Mecanismos adicionais de tratamento de erros, exceções e segurança de dados.
-- [x] Interface web funcional.
-- [x] *Deploy* da aplicação realizado em servidor ou ambiente de nuvem público.
+1. Baixe a branch de Web III. Abra o terminal na pasta do projeto.
 
----
-
-## ⏱️ Cronograma e Pontuação das Entregas
-
-| Etapa | Foco da Entrega | Prazo Estimado |
-| :--- | :--- | :--- |
-| **Entrega Parcial 1** | Planejamento, Modelagem (MER/DER) e Protótipos | Semana 3 |
-| **Entrega Parcial 2** | Estrutura MVC Inicial e Sistema de Rotas | Semana 5 |
-| **Entrega Parcial 3** | Conexão de Banco de Dados (PDO) e CRUD Inicial (C e R) | Semana 7 |
-| **Entrega Parcial 4** | CRUD Completo da Entidade (C, R, U, D) e Validações | Semana 9 |
-| **Entrega Parcial 5** | Sessões, Autenticação de Usuários e Níveis de Acesso | Semana 12 |
-| **Projeto Final** | Sistema Completo, Documentação (*Manual*) e Vídeo de Demonstração | Semana 16 |
-
----
-
-## ⚖️ Critérios Gerais de Avaliação
-
-A nota final do ecossistema de software desenvolvido considerará a seguinte distribuição de pesos técnicos:
-
-* **Funcionalidade da Aplicação (40%):** O sistema cumpre o escopo proposto sem falhas técnicas ou bugs impeditivos?
-* **Arquitetura MVC (20%):** Há separação estrita de responsabilidades entre as camadas de controle, dados e visualização?
-* **Banco de Dados (15%):** A modelagem física atende à terceira forma normal? As consultas via PDO utilizam boas práticas contra injeção de código?
-* **Segurança (10%):** Senhas estão devidamente hasheadas? Rotas sensíveis estão protegidas contra acessos não autenticados?
-* **Interface e Usabilidade (5%):** A experiência do usuário é fluida, clara e com tratamento visual agradável?
-* **Documentação (10%):** O projeto possui manuais claros e código bem estruturado?
-
----
-
-## ⚠️ Regras Essenciais do Repositório
-
-> 🛑 **Atenção:**
->
-> 1. **Histórico de Commits:** Todas as entregas são cumulativas. O código-fonte deve ser mantido e atualizado obrigatoriamente neste repositório durante todo o semestre acadêmico.
->
-> 2. **Evolução Contínua:** Repositórios estagnados que apresentarem atualizações massivas apenas em datas de entrega sem histórico de evolução orgânica estarão sujeitos a severas penalizações na nota.
->
-> 3. **Prazo Extrapolado:** Entregas atrasadas estarão sujeitas aos fatores de desconto previamente estipulados em contrato pedagógico.
-
-## Entrega Parcial 3
-
-Nesta etapa foi implementado o CRUD inicial da entidade principal do sistema, o aluno.
-
-### Funcionalidades implementadas
-
-- Conexão com o banco de dados utilizando PDO;
-- Banco de dados `mentoria_gestor`;
-- Tabela `alunos`;
-- Model `Aluno`;
-- Cadastro de novos alunos;
-- Listagem dos alunos cadastrados;
-- Persistência dos dados no banco;
-- Formulário para cadastro de aluno;
-- Redirecionamento para a listagem após o cadastro.
-
-### Dados cadastrados para o aluno
-
-- Nome;
-- E-mail;
-- Telefone;
-- Concurso-alvo;
-- Meta semanal de sessões;
-- Data de início da mentoria;
-- Plano trimestral, semestral ou anual;
-- Situação do aluno.
-
-### Banco de dados
-
-O script para criação do banco e da tabela está disponível em:
-
-```text
-database/mentoria_gestor.sql
+```bash
+git clone --branch web-iii-entrega-1 https://github.com/roniellysantana/mentoria-gestor.git
+cd mentoria-gestor
 ```
 
-Para executar o projeto localmente:
+2. Use uma instância local limpa do MySQL. Na raiz do projeto, abra o cliente com uma conta autorizada a criar o banco. Dentro dele, execute os dois scripts na ordem indicada.
 
-1. Iniciar Apache e MySQL pelo XAMPP;
-2. Importar o arquivo `database/mentoria_gestor.sql` pelo phpMyAdmin;
-3. Colocar o projeto dentro de `C:\xampp\htdocs`;
-4. Acessar:
-
-```text
-http://localhost/meu-projeto-web/public/
+```bash
+mysql -u root -p
 ```
 
-### CRUD implementado nesta etapa
-
-```text
-Create  → Cadastro de aluno
-Read    → Listagem dos alunos cadastrados
+```sql
+SOURCE database/mentoria_gestor.sql
+USE mentoria_gestor;
+SOURCE database/planos.sql
+EXIT
 ```
 
-## Entrega Parcial 4
+3. O arquivo [config/database.php](./config/database.php) lê as variáveis do processo PHP. Os valores locais padrão são `localhost`, `mentoria_gestor`, `root` e senha vazia. Ajuste `DB_HOST`, `DB_NAME`, `DB_USER` e `DB_PASS` de acordo com o ambiente. Se o MySQL exigir senha, confira um dos exemplos abaixo. Não publique credenciais no repositório.
 
-Nesta etapa foi concluído o CRUD da entidade Aluno e foram acrescentadas validações básicas e mensagens de retorno ao usuário.
+**PowerShell no Windows**
 
-### Funcionalidades implementadas
-
-- Create: cadastro de alunos;
-- Read: listagem dos alunos cadastrados;
-- Update: edição dos dados do aluno;
-- Delete: exclusão de alunos com confirmação;
-- Busca de aluno por ID;
-- Validação de campos obrigatórios;
-- Validação de formato de e-mail;
-- Validação da meta semanal de sessões;
-- Validação de plano e situação do aluno;
-- Bloqueio de e-mail duplicado;
-- Mensagens de sucesso após cadastro, atualização e exclusão;
-- Mensagens de erro para dados inválidos ou operações não concluídas.
-
-### Rotas do CRUD de alunos
-
-```text
-GET  /alunos             → Listagem
-GET  /alunos/criar       → Formulário de cadastro
-POST /alunos/salvar      → Cadastro
-GET  /alunos/editar      → Formulário de edição
-POST /alunos/atualizar   → Atualização
-POST /alunos/excluir     → Exclusão
+```powershell
+$env:DB_PASS = Read-Host "Senha do banco" -MaskInput
 ```
 
-Com esta etapa, o gerenciamento da entidade principal do MentoriaGestor passa a contemplar as quatro operações básicas do CRUD.
+O parâmetro `-MaskInput` requer PowerShell 7.1 ou superior. Em versões anteriores, defina a variável de ambiente na sessão antes de iniciar o PHP.
 
+**Bash**
 
-## Entrega Parcial 5
-
-Nesta etapa foi implementado o sistema de autenticação e controle de acesso do MentoriaGestor.
-
-### Funcionalidades implementadas
-
-- Login de usuários por e-mail e senha;
-- Logout com encerramento da sessão;
-- Controle de sessão com PHP;
-- Regeneração do identificador da sessão após autenticação;
-- Perfis de usuário: administrador, mentor e aluno;
-- Proteção das rotas do sistema para usuários não autenticados;
-- Restrição da área de gerenciamento de alunos aos perfis administrador e mentor;
-- Menu e painel inicial adaptados conforme o perfil do usuário;
-- Tela personalizada para acesso negado;
-- Armazenamento seguro de senhas com `password_hash()`;
-- Verificação de senha com `password_verify()`;
-- Bloqueio de usuários inativos no processo de autenticação.
-
-### Rotas de autenticação
-
-```text
-GET  /login   → Tela de login
-POST /login   → Autenticação do usuário
-GET  /logout  → Encerramento da sessão
+```bash
+read -rs -p 'Senha do banco: ' DB_PASS
+export DB_PASS
 ```
 
-### Controle de acesso
+4. Carregue os dados fictícios e inicie o servidor. O primeiro comando só funciona em uma base sem usuários nem alunos. Guarde a senha de teste exibida no terminal. O segundo comando precisa de permissão para gravar em `public/uploads`.
 
-O sistema utiliza sessão para identificar o usuário autenticado e seu perfil. Usuários não autenticados são direcionados para a tela de login. Áreas restritas verificam também o perfil do usuário antes de permitir o acesso.
-
-Com esta etapa, o MentoriaGestor passa a contar com autenticação, sessões, perfis de usuário e proteção de rotas.
-
-
-## Projeto Final
-
-A versão final do MentoriaGestor reúne as funcionalidades desenvolvidas ao longo das entregas parciais e está publicada em ambiente online.
-
-### Funcionalidades concluídas
-
-- CRUD completo de alunos;
-- Validações de formulários e mensagens de retorno;
-- Login e logout;
-- Controle de sessão;
-- Perfis de usuário: administrador, mentor e aluno;
-- Proteção de rotas conforme autenticação e perfil;
-- Senhas armazenadas com hash;
-- Upload de Edital em PDF;
-- Upload de Plano de ação em PDF;
-- Validação de tipo e tamanho dos arquivos enviados;
-- Banco de dados MySQL;
-- Deploy em hospedagem pública.
-
-### Acesso ao sistema publicado
-
-```text
-https://mentoriagestor.rf.gd/public/
+```bash
+php bin/demonstracao.php
+php -d post_max_size=14M -d upload_max_filesize=6M -S 127.0.0.1:8091 -t public bin/servidor.php
 ```
 
-### Segurança das configurações de produção
+5. Abra [a tela de entrada](http://127.0.0.1:8091/login). As três contas fictícias usam a senha gerada no passo anterior. Encerre cada sessão em **Sair** antes de trocar de perfil.
 
-As credenciais reais do banco de dados utilizado no ambiente online não são versionadas no repositório. O arquivo disponível no GitHub permanece configurado para o ambiente local de desenvolvimento.
+| Conta | Cenário |
+| --- | --- |
+| lia@example.org | Mentora com acesso à gestão da turma |
+| ana@example.org | Aluna com dois planos em dezembro de 2026 |
+| bruno@example.org | Aluno com matrícula própria e sem planos |
 
-Os arquivos PDF enviados pelos usuários também não são versionados no repositório. A pasta `public/uploads` contém um arquivo `.gitignore` para impedir a publicação desses documentos.
+## Roteiro da demonstração
+
+1. Entre como Lia. Em **Gerenciar alunos**, busque Ana. Tente salvar a meta zero. Corrija para 15 e confira a confirmação na lista.
+2. Em **Planos**, compare as duas quinzenas. No relatório de 15/12, duas das três ações já foram concluídas.
+3. Selecione **Reaproveitar pendência**, use o prazo de 10/01/2027 e salve. A nova quinzena aparecerá antes das anteriores. O item original continuará pendente no plano de dezembro.
+4. Entre como Ana e abra **Meu plano de ação**. Marque a atividade, escreva uma observação e selecione **Salvar progresso**. Volte como Lia para conferir o resultado.
+5. Acesse como Bruno. A lista estará vazia porque ele ainda não recebeu um plano.
+
+## Onde está cada parte
+
+- [Componentes de interface](./app/Views/componentes.php) e [CSS responsivo](./public/css/style.css) usados nas telas PHP.
+- [Módulos JavaScript](./public/js) para busca, confirmação, validação, estados do envio e ações dinâmicas.
+- [Controladores PHP](./app/Controllers) para revalidação e [modelos](./app/Models) para persistência com PDO.
+- [Esquema complementar](./database/planos.sql) com vínculos entre contas e matrículas, planos por relatório e ações com prazo, data de conclusão e observação.
+- [Teste de integração](./tests/entrega.cjs) executado em uma base descartável pelo [GitHub Actions](./.github/workflows/web-iii.yml).
+
+## Limites desta etapa
+
+O relatório é identificado pela data e por uma síntese opcional digitadas pelo mentor. A quinzena sugerida começa no dia seguinte ao relatório e pode ser ajustada. O anexo em PDF do cadastro continua disponível separadamente. Cada plano estruturado mantém suas próprias ações.
+
+O cadastro de um aluno ainda não cria credenciais de acesso. Os vínculos da demonstração são preparados pelo script local. Concursos e disciplinas conservam telas informativas. A associação de contas pela interface, a integração com relatórios completos e a gestão privada dos anexos ficam para a evolução do projeto. Use somente dados fictícios nesta demonstração local.

@@ -1,11 +1,10 @@
 <section class="pagina">
     <div class="pagina-cabecalho">
         <div>
-            <h2>Disciplinas</h2>
+            <h1>Disciplinas</h1>
             <p>Cadastro e organização das disciplinas estudadas.</p>
         </div>
 
-        <a class="botao" href="#">Cadastrar disciplina</a>
     </div>
 
     <div class="tabela-container">

@@ -18,9 +18,9 @@ class Router
     {
         $path = parse_url($requestUri, PHP_URL_PATH);
 
-        $basePath = '/meu-projeto-web/public';
+        $basePath = rtrim(url(), '/');
 
-        if (str_starts_with($path, $basePath)) {
+        if ($basePath !== '' && ($path === $basePath || str_starts_with($path, $basePath . '/'))) {
             $path = substr($path, strlen($basePath));
         }
 
