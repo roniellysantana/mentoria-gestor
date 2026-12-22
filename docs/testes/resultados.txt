@@ -1,0 +1,41 @@
+Protótipo navegável · entrada e conclusão de tarefa
+login 360 px sem rolagem horizontal, um h1 e controles rotulados
+login 768 px sem rolagem horizontal, um h1 e controles rotulados
+login 1280 px sem rolagem horizontal, um h1 e controles rotulados
+login · contraste, rótulos e nomes acessíveis validados pelo axe
+Teclado, foco, retorno de campo e validação de login
+painel 360 px sem rolagem horizontal, um h1 e controles rotulados
+painel 768 px sem rolagem horizontal, um h1 e controles rotulados
+painel 1280 px sem rolagem horizontal, um h1 e controles rotulados
+painel · contraste, rótulos e nomes acessíveis validados pelo axe
+alunos 360 px sem rolagem horizontal, um h1 e controles rotulados
+alunos 768 px sem rolagem horizontal, um h1 e controles rotulados
+alunos 1280 px sem rolagem horizontal, um h1 e controles rotulados
+alunos · contraste, rótulos e nomes acessíveis validados pelo axe
+Pesquisa, estado vazio e cancelamento da exclusão com Escape
+edicao 360 px sem rolagem horizontal, um h1 e controles rotulados
+edicao 768 px sem rolagem horizontal, um h1 e controles rotulados
+edicao 1280 px sem rolagem horizontal, um h1 e controles rotulados
+edicao · contraste, rótulos e nomes acessíveis validados pelo axe
+erro-meta 360 px sem rolagem horizontal, um h1 e controles rotulados
+Validação da meta, anexo de 6 MB bloqueado e PDF válido preservado
+cadastro 360 px sem rolagem horizontal, um h1 e controles rotulados
+cadastro 768 px sem rolagem horizontal, um h1 e controles rotulados
+cadastro 1280 px sem rolagem horizontal, um h1 e controles rotulados
+cadastro · contraste, rótulos e nomes acessíveis validados pelo axe
+E-mail duplicado, campos preservados, espera, segundo envio bloqueado e CRUD
+historico 360 px sem rolagem horizontal, um h1 e controles rotulados
+historico 768 px sem rolagem horizontal, um h1 e controles rotulados
+historico 1280 px sem rolagem horizontal, um h1 e controles rotulados
+historico · contraste, rótulos e nomes acessíveis validados pelo axe
+novo-plano 360 px sem rolagem horizontal, um h1 e controles rotulados
+novo-plano 768 px sem rolagem horizontal, um h1 e controles rotulados
+novo-plano 1280 px sem rolagem horizontal, um h1 e controles rotulados
+novo-plano · contraste, rótulos e nomes acessíveis validados pelo axe
+Novo plano com duas tarefas, validação do prazo, histórico e cópia da pendência
+minhas-acoes 360 px sem rolagem horizontal, um h1 e controles rotulados
+minhas-acoes 768 px sem rolagem horizontal, um h1 e controles rotulados
+minhas-acoes 1280 px sem rolagem horizontal, um h1 e controles rotulados
+minhas-acoes · contraste, rótulos e nomes acessíveis validados pelo axe
+Marcar, comentar e desmarcar, isolamento dos alunos e acesso restrito à equipe
+Sem erros de script ou respostas 5xx
