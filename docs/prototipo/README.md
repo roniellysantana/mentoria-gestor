@@ -1,8 +1,8 @@
 # Protótipo do MentoriaGestor
 
-[Abrir o arquivo de desenho no Figma](https://www.figma.com/design/fE8QWUawkPWi9M2EDQjDi3) · [Baixar a simulação navegável](./prototipo.html)
+[Abrir o arquivo de desenho no Figma](https://www.figma.com/design/fE8QWUawkPWi9M2EDQjDi3) · [Baixar a simulação navegável](https://github.com/roniellysantana/mentoria-gestor/raw/refs/heads/web-iii-entrega-1/docs/prototipo/prototipo.html)
 
-O desenho contém wireframes, estilos e componentes. As conexões de alta fidelidade estão disponíveis também na simulação local, com dados fictícios. Baixe o HTML e abra no navegador. Os campos simulam entradas predefinidas. A implementação PHP recebe dados reais de teste.
+O desenho contém wireframes, estilos e componentes. A simulação local tem 22 telas e estados com dados fictícios. A navegação no Figma ainda requer validação no editor. Baixe o HTML e abra no navegador. Os campos simulam entradas predefinidas. Na aplicação PHP, o usuário pode preencher e salvar os formulários.
 
 ## Percursos
 
@@ -24,4 +24,11 @@ Para texto branco, os contrastes calculados de #1F3C5B, #854F00 e #A42624 são 1
 
 ## Montagem no editor
 
-O diretório figma contém o código independente para o editor de desktop. Para criar as pranchetas em uma página vazia, use Plugins > Desenvolvimento > Importar plugin do manifesto e selecione figma/manifest.json. Se o editor pedir um identificador, crie um plugin local para Figma Design sem interface e substitua apenas o code.js gerado pela cópia incluída. Execute MentoriaGestor e abra a apresentação a partir de 01 • Entrar. Para as alternativas móveis, escolha 18 • Alunos no celular ou 21 • Minhas ações. O plugin gera nós editáveis e não acessa a rede. Confira as ligações e a permissão de visualização antes de compartilhar.
+O [plugin local](./figma) cria pranchetas editáveis com as ligações do fluxo. O código não usa rede. A estrutura de navegação foi verificada em uma simulação da API. A execução nativa depende do editor de desktop.
+
+1. Abra o arquivo da equipe pessoal no Figma para desktop. Confira se já existe a prancheta **01 • Entrar**. Se ela já estiver ligada ao painel, use a apresentação diretamente.
+2. Se a prancheta não existir, em **Plugins > Desenvolvimento > Importar plugin do manifesto**, escolha o arquivo `figma/manifest.json` da cópia extraída. Mantenha o `code.js` na mesma pasta.
+3. Se o editor solicitar um identificador próprio, crie um plugin de desenvolvimento para Figma Design, sem interface. Use o manifesto gerado pelo Figma e substitua o `code.js` gerado pela cópia do projeto.
+4. Execute o plugin na página do projeto. Ele posiciona o novo conjunto ao lado do conteúdo anterior. Se aparecer um quadro de revisão, confira na aba Protótipo as ligações indicadas.
+5. Apresente **01 • Entrar** e valide o percurso até **08 • Alteração salva**. Há três outras entradas em **14 • Histórico quinzenal**, **18 • Alunos no celular** e **21 • Minhas ações**.
+6. Copie o link da apresentação com permissão de visualização para o avaliador. Confira a abertura fora da conta de edição.

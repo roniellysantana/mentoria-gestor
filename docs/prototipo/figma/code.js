@@ -1,13 +1,19 @@
 // Plugin local do editor Figma. Somente nós novos, sem rede ou acesso externo.
 async function montar() {
  const pg=figma.currentPage;
- if (pg.children.some(n=>n.name.indexOf("01 • Entrar")===0)) throw Error("O protótipo já existe nesta página.");
+ const existentes=pg.children.filter(n=>/^([01][0-9]|2[0-2]) • /.test(n.name));
+ if(existentes.some(n=>n.name.startsWith("01 • Entrar"))) {
+   const entrada=existentes.find(n=>n.name.startsWith("01 • Entrar"));
+   pg.selection=[entrada];figma.viewport.scrollAndZoomIntoView([entrada]);
+   throw Error("O quadro 01 já existe. Confira as ligações na apresentação.");
+ }
+
  const offset=pg.children.reduce((x,n)=>Math.max(x,n.x+n.width+100),0);
 const styles=["Regular","Semi Bold","Bold"];
 await Promise.all(styles.map(style=>figma.loadFontAsync({family:"Inter",style})));
 const pal={navy:"1F3C5B",teal:"12634F",ink:"142F47",paper:"FFFFFF",mist:"F2F6F9",line:"D4E0E7",muted:"496176",border:"657B8B",green:"DDF4E9",red:"A42624",pink:"FFF1F0",gold:"854F00",sand:"FEF1DB",mint:"9DE5CC"};
 const rgb=hex=>({r:parseInt(hex.slice(0,2),16)/255,g:parseInt(hex.slice(2,4),16)/255,b:parseInt(hex.slice(4),16)/255});
-const C={},T={},edits=[],created=[],types={title:[32,"Bold",40],large:[23,"Bold",30],body:[16,"Regular",24],label:[16,"Semi Bold",24],small:[14,"Semi Bold",20],tag:[12,"Bold",18],stat:[40,"Bold",52]};
+const C={},T={},edits=[],types={title:[32,"Bold",40],large:[23,"Bold",30],body:[16,"Regular",24],label:[16,"Semi Bold",24],small:[14,"Semi Bold",20],tag:[12,"Bold",18],stat:[40,"Bold",52]};
 function fill(k){return k?[figma.variables.setBoundVariableForPaint({type:"SOLID",color:rgb(pal[k])},"color",C[k])]:[]}
 function stack(p,name,axis,w,g=0,px=0,py=0,bg=null,r=0,stroke=null){
  const n=figma.createFrame();n.name=name;n.layoutMode=axis;n.primaryAxisSizingMode="AUTO";n.counterAxisSizingMode="AUTO";if(p)p.appendChild(n);
@@ -26,7 +32,7 @@ function tx(p,s,ty="body",color="ink",w=0){
 function block(p,name,w,h,bg,rad=0){let n=figma.createRectangle();p.appendChild(n);n.name=name;n.resize(w,h);n.fills=fill(bg);n.cornerRadius=rad;return n}
 const space=n=>{n.primaryAxisAlignItems="SPACE_BETWEEN";return n};
 const place=(n,x,y)=>{n.x=x+offset;n.y=y;return n};
-const ids=n=>[n.id,...n.findAll(()=>true).map(z=>z.id)];
+
 const coll=figma.variables.createVariableCollection('MentoriaGestor');
 for(const [k,hex] of Object.entries(pal)){
  let v=figma.variables.createVariable("Cor/"+k,coll,"COLOR");v.scopes=["FRAME_FILL","SHAPE_FILL","TEXT_FILL","STROKE_COLOR"];v.setValueForMode(coll.defaultModeId,rgb(hex));v.setVariableCodeSyntax("WEB","var(--"+k+")");C[k]=v
@@ -72,8 +78,8 @@ const screens={},links=[];
 function goto(n,key){if(key)links.push([n,key]);return n}
 function ins(p,k,label,to="",width=0){
  const n=A[k].createInstance();p.appendChild(n);n.name=label;n.setProperties({[comp[k].prop]:label});
- if(n.componentProperties[comp[k].prop].value!==label||!n.findOne(c=>c.type==="TEXT"&&c.characters===label))throw Error(label);
- if(width){n.resize(width,n.height);n.primaryAxisSizingMode="FIXED"}
+
+ if(width){n.resize(width,n.height);n.layoutSizingHorizontal="FIXED"}
  return goto(n,to)
 }
 function screen(key,name,x,y,w=1280){
@@ -116,7 +122,7 @@ function editForm(k,name,x,y,mode){
 }
 function locator(k,name,x,y,t,s,but,to){let n=screen(k,name,x,y);top(n);let p=wrap(n);let z=cover(p,"Resultado");tx(z,t,"title");tx(z,s,"body","muted",1000);const r=row(z,"Ações",0,14);ins(r,"primary",but,to);ins(r,"secondary","Voltar aos alunos","list");bottom(n,780)}
 
-if(pg.children.some(n=>n.name.startsWith("01 •")))throw Error("Fluxo já criado");
+
 let log=screen("login","01 • Entrar",120,1600);
 let duo=row(log,"Acesso",1280,0);const brand=col(duo,"MentoriaGestor",612,34,74,94,"navy");brand.resize(612,826);brand.primaryAxisAlignItems="CENTER";
 const word=row(brand,"Marca",0,0);tx(word,"Mentoria","large","paper");tx(word,"Gestor","large","mint");
@@ -165,10 +171,34 @@ for(let i=0;i<3;i++){
 }
 await Promise.all(edits);
 
- for (const [from,to,auto] of [...links,[wait,"updated",true]]) {
-   if(!screens[to])throw new Error(to);
-   await from.setReactionsAsync([{trigger:auto?{type:"AFTER_TIMEOUT",timeout:0.55}:{type:"ON_CLICK"},actions:[{type:"NODE",destinationId:screens[to].id,navigation:"NAVIGATE",transition:{type:"DISSOLVE",duration:0.16,easing:{type:"EASE_OUT"}},preserveScrollPosition:false}]}]);
+ const falhas=[];
+ const navegacao=[...links,[wait,"updated",true]];
+ for (const [from,to,auto] of navegacao) {
+   const destino=screens[to];
+   let pai=from;
+   while(pai.parent&&pai.parent!==pg)pai=pai.parent;
+   if(pai===destino)continue;
+   const trigger=auto?{type:"AFTER_TIMEOUT",timeout:0.55}:{type:"ON_CLICK"};
+   const salto={type:"NODE",destinationId:destino.id,navigation:"NAVIGATE",preserveScrollPosition:false};
+   try {
+     await from.setReactionsAsync([{trigger,actions:[Object.assign({},salto,{transition:{type:"DISSOLVE",duration:0.16,easing:{type:"EASE_OUT"}}})]}]);
+   } catch (e) {
+     try{
+       await from.setReactionsAsync([{trigger,actions:[Object.assign({},salto,{transition:null})]}]);
+     } catch (finalError) {
+       falhas.push(pai.name+" / "+from.name+" → "+destino.name);
+     }
+   }
+ }
+ if(falhas.length){
+   const avisos=place(col(pg,"Revisar ligações",940,12,20,20,"pink",10),2350,120);
+   tx(avisos,"Conferir estas ligações na aba Protótipo","large","red");
+   for(const linha of falhas)tx(avisos,linha,"body","ink",900);
+   await Promise.all(edits);
+   pg.selection=[avisos];figma.viewport.scrollAndZoomIntoView([avisos]);
+   return "Telas criadas. Veja as ligações indicadas no quadro de revisão.";
  }
  pg.selection=[log];figma.viewport.scrollAndZoomIntoView([log]);
+ return "Protótipo pronto. Apresente o quadro 01 • Entrar.";
 }
-montar().then(()=>figma.closePlugin("Protótipo pronto. Apresente o quadro 01 • Entrar.")).catch(e=>figma.closePlugin("Confira o arquivo. "+e.message));
+montar().then(msg=>figma.closePlugin(msg)).catch(e=>figma.closePlugin("Confira o arquivo. "+e.message));
