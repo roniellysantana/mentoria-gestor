@@ -1,18 +1,14 @@
 <?php
-
 class RelatorioController extends Controller
 {
-    public function __construct()
-    {
-        Auth::exigirLogin();
-    }
-
     public function index(): void
     {
-        $data = [
-            'title' => 'Relatórios | MentoriaGestor'
-        ];
-
-        $this->view('relatorios/index', $data);
+        Auth::exigirLogin();
+        if (!gestor()) {
+            header('Location: '. url('/planos'));
+            exit;
+        }
+        $this->view('relatorios/index',['title'=>'Planos de ação',
+          'alunos'=>(new Aluno((new Database())->conectar()))->listarTodos()]);
     }
 }

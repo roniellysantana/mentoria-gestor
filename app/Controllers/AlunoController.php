@@ -1,327 +1,112 @@
 <?php
-
 class AlunoController extends Controller
 {
-    private Aluno $alunoModel;
+    private Aluno $alunos;
 
     public function __construct()
     {
-        Auth::exigirPerfil(['administrador', 'mentor']);
-
-        $database = new Database();
-        $conexao = $database->conectar();
-
-        $this->alunoModel = new Aluno($conexao);
+        Auth::exigirPerfil(['administrador','mentor']);
+        $this->alunos = new Aluno((new Database())->conectar());
     }
 
     public function index(): void
     {
-        $alunos = $this->alunoModel->listarTodos();
-
-        $data = [
-            'title' => 'Alunos | MentoriaGestor',
-            'alunos' => $alunos,
-            'mensagem' => $_GET['mensagem'] ?? null,
-            'tipo' => $_GET['tipo'] ?? null
-        ];
-
-        $this->view('alunos/index', $data);
+        $this->view('alunos/index',['title'=>'Alunos','alunos'=>$this->alunos->listarTodos()]);
     }
 
-    public function criar(): void
+    private function localizar(int $id): array
     {
-        $data = [
-            'title' => 'Cadastrar aluno | MentoriaGestor',
-            'erros' => [],
-            'dados' => []
-        ];
-
-        $this->view('alunos/criar', $data);
+        $aluno = $this->alunos->buscarPorId($id);
+        if (!$aluno) voltar('/alunos','Aluno não encontrado. Atualize a lista.', 'erro');
+        return $aluno;
     }
 
-    public function salvar(): void
+    private function formulario(array $dados, array $erros=[]): void
     {
-        $dados = [
-            'nome' => trim($_POST['nome'] ?? ''),
-            'email' => trim($_POST['email'] ?? ''),
-            'telefone' => trim($_POST['telefone'] ?? ''),
-            'concurso_alvo' => trim($_POST['concurso_alvo'] ?? ''),
-            'meta_semanal_sessoes' => (int) ($_POST['meta_semanal_sessoes'] ?? 0),
-            'data_inicio' => $_POST['data_inicio'] ?? '',
-            'plano' => $_POST['plano'] ?? '',
-            'status' => 'ativo'
-        ];
+        $editar = isset($dados['id']);
+        $this->view($editar?'alunos/editar':'alunos/criar',[
+            'title'=>$editar?'Editar aluno':'Cadastrar aluno',
+            'dados'=>$dados, 'editar'=>$editar, 'erros'=>$erros
+        ]);
+    }
 
-        $erros = $this->validarDados($dados);
+    public function criar(): void { $this->formulario([]); }
+    public function editar(): void { $this->formulario($this->localizar((int)($_GET['id'] ?? 0))); }
+    public function salvar(): void { $this->gravar(false); }
+    public function atualizar(): void { $this->gravar(true); }
 
-        if ($dados['email'] !== '' && $this->alunoModel->emailExiste($dados['email'])) {
-            $erros[] = 'Já existe um aluno cadastrado com este e-mail.';
+    private function gravar(bool $editar): void
+    {
+        $d = $editar ? $this->localizar((int)post('id')) : [];
+        foreach (['nome','email','telefone','concurso_alvo','meta_semanal_sessoes','data_inicio','plano'] as $k) {
+            $d[$k]=post($k);
         }
-
-        if (!empty($erros)) {
-            $this->view('alunos/criar', [
-                'title' => 'Cadastrar aluno | MentoriaGestor',
-                'erros' => $erros,
-                'dados' => $dados
-            ]);
-
+        $d['status']=$editar?post('status'):'ativo';
+        $erros=[];
+        foreach (['nome'=>'Nome','concurso_alvo'=>'Concurso-alvo','email'=>'E-mail','telefone'=>'Telefone'] as $k=>$r) {
+            $limite = $k==='telefone'?20:150;
+            if ($d[$k]==='' && $k!=='telefone') $erros[$k]="Preencha o campo $r.";
+            if (mb_strlen($d[$k])>$limite) $erros[$k]="Use no máximo $limite caracteres.";
+        }
+        if (!filter_var($d['email'], FILTER_VALIDATE_EMAIL)) {
+            $erros['email']='Informe um e-mail válido.';
+        } elseif ($this->alunos->emailExiste($d['email'],$d['id']??null)) {
+            $erros['email']='Já existe um aluno com este e-mail. Confira o cadastro.';
+        }
+        if (!filter_var($d['meta_semanal_sessoes'],FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>4294967295]])) {
+            $erros['meta_semanal_sessoes']='Informe pelo menos 1 sessão, em número inteiro.';
+        }
+        if (!dataValida($d['data_inicio'])) $erros['data_inicio']='Escolha uma data válida.';
+        if (!in_array($d['plano'],['trimestral','semestral','anual'],true)) $erros['plano']='Selecione o plano.';
+        if (!in_array($d['status'],['ativo','inativo'],true)) $erros['status']='Selecione a situação.';
+        $arquivos=[];
+        if ($editar) {
+            foreach (['edital','plano_acao'] as $k) {
+                $f = $_FILES[$k] ?? null;
+                if (!$f || $f['error']===UPLOAD_ERR_NO_FILE) continue;
+                if ($f['error']!==UPLOAD_ERR_OK || $f['size']>5*1024*1024) {
+                    $erros[$k]='Selecione um PDF de até 5 MB.';
+                } elseif (strtolower(pathinfo($f['name'],PATHINFO_EXTENSION))!=='pdf' || mime_content_type($f['tmp_name'])!=='application/pdf') {
+                    $erros[$k]='Escolha um arquivo no formato PDF.';
+                } else $arquivos[$k]=$f['tmp_name'];
+            }
+        }
+        if ($erros) {
+            $this->formulario($d,$erros);
             return;
         }
-
+        $originais=$d;
+        $criados=[];
         try {
-            $this->alunoModel->cadastrar($dados);
-
-            $this->redirecionar(
-                'Aluno cadastrado com sucesso.',
-                'sucesso'
-            );
-        } catch (PDOException $e) {
-            $this->redirecionar(
-                'Não foi possível cadastrar o aluno.',
-                'erro'
-            );
-        }
-    }
-
-    public function editar(): void
-    {
-        $id = (int) ($_GET['id'] ?? 0);
-
-        $aluno = $this->alunoModel->buscarPorId($id);
-
-        if (!$aluno) {
-            $this->redirecionar(
-                'Aluno não encontrado.',
-                'erro'
-            );
-        }
-
-        $data = [
-            'title' => 'Editar aluno | MentoriaGestor',
-            'aluno' => $aluno,
-            'erros' => []
-        ];
-
-        $this->view('alunos/editar', $data);
-    }
-
-    public function atualizar(): void
-    {
-        $id = (int) ($_POST['id'] ?? 0);
-
-        $alunoAtual = $this->alunoModel->buscarPorId($id);
-
-        if (!$alunoAtual) {
-            $this->redirecionar(
-                'Aluno não encontrado.',
-                'erro'
-            );
-        }
-
-        $dados = [
-            'id' => $id,
-            'nome' => trim($_POST['nome'] ?? ''),
-            'email' => trim($_POST['email'] ?? ''),
-            'telefone' => trim($_POST['telefone'] ?? ''),
-            'concurso_alvo' => trim($_POST['concurso_alvo'] ?? ''),
-            'meta_semanal_sessoes' => (int) ($_POST['meta_semanal_sessoes'] ?? 0),
-            'data_inicio' => $_POST['data_inicio'] ?? '',
-            'plano' => $_POST['plano'] ?? '',
-            'status' => $_POST['status'] ?? '',
-            'edital_arquivo' => $alunoAtual['edital_arquivo'] ?? null,
-            'plano_acao_arquivo' => $alunoAtual['plano_acao_arquivo'] ?? null
-        ];
-
-        $erros = $this->validarDados($dados);
-
-        if ($dados['id'] <= 0) {
-            $erros[] = 'Aluno inválido.';
-        }
-
-        if (
-            $dados['email'] !== '' &&
-            $this->alunoModel->emailExiste($dados['email'], $dados['id'])
-        ) {
-            $erros[] = 'Já existe outro aluno cadastrado com este e-mail.';
-        }
-
-        if (empty($erros)) {
-            $dados['edital_arquivo'] = $this->processarUpload(
-                'edital',
-                'edital',
-                $dados['edital_arquivo'],
-                $erros
-            );
-
-            $dados['plano_acao_arquivo'] = $this->processarUpload(
-                'plano_acao',
-                'plano_acao',
-                $dados['plano_acao_arquivo'],
-                $erros
-            );
-        }
-
-        if (!empty($erros)) {
-            $this->view('alunos/editar', [
-                'title' => 'Editar aluno | MentoriaGestor',
-                'aluno' => $dados,
-                'erros' => $erros
-            ]);
-
+            foreach ($arquivos as $k=>$tmp) {
+                $nome=$k . '_' . bin2hex(random_bytes(8)) . '.pdf';
+                $arquivo=__DIR__.'/../../public/uploads/'.$nome;
+                if (!move_uploaded_file($tmp,$arquivo)) throw new RuntimeException('Falha de escrita.');
+                $criados[]=$arquivo;
+                $d[$k.'_arquivo']=$nome;
+            }
+            if ($editar) $this->alunos->atualizar($d);
+            else $this->alunos->cadastrar($d);
+        } catch (RuntimeException $ex) {
+            foreach ($criados as $arquivo) unlink($arquivo);
+            $this->formulario($originais,['_'=>'Não foi possível salvar. Confira os dados e selecione novamente os anexos.']);
             return;
         }
-
-        try {
-            $this->alunoModel->atualizar($dados);
-
-            $this->redirecionar(
-                'Aluno atualizado com sucesso.',
-                'sucesso'
-            );
-        } catch (PDOException $e) {
-            $this->redirecionar(
-                'Não foi possível atualizar o aluno.',
-                'erro'
-            );
-        }
+        voltar('/alunos',$editar?'Dados de '.$d['nome'].' atualizados. Meta semanal de '.$d['meta_semanal_sessoes'].' sessões.':'Aluno cadastrado com sucesso.');
     }
 
     public function excluir(): void
     {
-        $id = (int) ($_POST['id'] ?? 0);
-
-        if ($id <= 0 || !$this->alunoModel->buscarPorId($id)) {
-            $this->redirecionar(
-                'Aluno não encontrado.',
-                'erro'
-            );
+        $a=$this->localizar((int)post('id'));
+        if (post('confirmar')!=='sim') {
+            $this->view('alunos/confirmar',['title'=>'Confirmar exclusão','aluno'=>$a]);
+            return;
         }
-
         try {
-            $this->alunoModel->excluir($id);
-
-            $this->redirecionar(
-                'Aluno excluído com sucesso.',
-                'sucesso'
-            );
-        } catch (PDOException $e) {
-            $this->redirecionar(
-                'Não foi possível excluir o aluno.',
-                'erro'
-            );
+            $this->alunos->excluir($a['id']);
+        } catch (PDOException $ex) {
+            voltar('/alunos','Não foi possível excluir o aluno. Tente novamente.','erro');
         }
-    }
-
-    private function processarUpload(
-        string $campo,
-        string $prefixo,
-        ?string $arquivoAtual,
-        array &$erros
-    ): ?string {
-        if (
-            !isset($_FILES[$campo]) ||
-            $_FILES[$campo]['error'] === UPLOAD_ERR_NO_FILE
-        ) {
-            return $arquivoAtual;
-        }
-
-        $arquivo = $_FILES[$campo];
-
-        if ($arquivo['error'] !== UPLOAD_ERR_OK) {
-            $erros[] = 'Ocorreu um erro ao enviar o arquivo.';
-            return $arquivoAtual;
-        }
-
-        $limite = 5 * 1024 * 1024;
-
-        if ($arquivo['size'] > $limite) {
-            $erros[] = 'O arquivo PDF deve ter no máximo 5 MB.';
-            return $arquivoAtual;
-        }
-
-        $extensao = strtolower(
-            pathinfo($arquivo['name'], PATHINFO_EXTENSION)
-        );
-
-        $tipoMime = mime_content_type($arquivo['tmp_name']);
-
-        if (
-            $extensao !== 'pdf' ||
-            $tipoMime !== 'application/pdf'
-        ) {
-            $erros[] = 'Somente arquivos PDF são permitidos.';
-            return $arquivoAtual;
-        }
-
-        $nomeArquivo = $prefixo . '_' . bin2hex(random_bytes(8)) . '.pdf';
-
-        $pastaUploads = __DIR__ . '/../../public/uploads/';
-
-        $destino = $pastaUploads . $nomeArquivo;
-
-        if (!move_uploaded_file($arquivo['tmp_name'], $destino)) {
-            $erros[] = 'Não foi possível salvar o arquivo enviado.';
-            return $arquivoAtual;
-        }
-
-        return $nomeArquivo;
-    }
-
-    private function validarDados(array $dados): array
-    {
-        $erros = [];
-
-        if ($dados['nome'] === '') {
-            $erros[] = 'O nome é obrigatório.';
-        }
-
-        if ($dados['email'] === '') {
-            $erros[] = 'O e-mail é obrigatório.';
-        } elseif (!filter_var($dados['email'], FILTER_VALIDATE_EMAIL)) {
-            $erros[] = 'Informe um e-mail válido.';
-        }
-
-        if ($dados['concurso_alvo'] === '') {
-            $erros[] = 'O concurso-alvo é obrigatório.';
-        }
-
-        if ($dados['meta_semanal_sessoes'] < 1) {
-            $erros[] = 'A meta semanal deve ser de pelo menos 1 sessão.';
-        }
-
-        if ($dados['data_inicio'] === '') {
-            $erros[] = 'A data de início é obrigatória.';
-        }
-
-        if (!in_array(
-            $dados['plano'],
-            ['trimestral', 'semestral', 'anual'],
-            true
-        )) {
-            $erros[] = 'Selecione um plano válido.';
-        }
-
-        if (
-            isset($dados['status']) &&
-            !in_array($dados['status'], ['ativo', 'inativo'], true)
-        ) {
-            $erros[] = 'Selecione uma situação válida.';
-        }
-
-        return $erros;
-    }
-
-    private function redirecionar(string $mensagem, string $tipo): void
-    {
-        $parametros = http_build_query([
-            'tipo' => $tipo,
-            'mensagem' => $mensagem
-        ]);
-
-        header(
-            'Location: /meu-projeto-web/public/alunos?' . $parametros
-        );
-
-        exit;
+        voltar('/alunos','Cadastro de '.$a['nome'].' excluído.');
     }
 }

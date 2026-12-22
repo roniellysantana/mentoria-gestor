@@ -1,11 +1,10 @@
 <section class="pagina">
     <div class="pagina-cabecalho">
         <div>
-            <h2>Concursos</h2>
+            <h1>Concursos</h1>
             <p>Organização dos concursos-alvo cadastrados no sistema.</p>
         </div>
 
-        <a class="botao" href="#">Cadastrar concurso</a>
     </div>
 
     <div class="painel">

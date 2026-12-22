@@ -1,24 +1,8 @@
-<section class="pagina">
-    <div class="pagina-cabecalho">
-        <div>
-            <h2>Relatórios</h2>
-            <p>Acompanhamento dos relatórios dos alunos e do mentor.</p>
-        </div>
-    </div>
-
-    <div class="painel">
-        <article class="card">
-            <h3>Relatórios dos alunos</h3>
-            <p>Envio semanal, contado a partir do início da mentoria.</p>
-            <p><strong>Pendentes:</strong> 3</p>
-            <a href="#">Consultar relatórios</a>
-        </article>
-
-        <article class="card">
-            <h3>Relatórios do mentor</h3>
-            <p>Envio quinzenal, contado a partir do início da mentoria.</p>
-            <p><strong>Pendentes:</strong> 2</p>
-            <a href="#">Consultar relatórios</a>
-        </article>
-    </div>
-</section>
+<div><span class="rotulo">Relatórios quinzenais</span><h1>Planos de ação</h1>
+ <p>Escolha um aluno para rever as tarefas e registrar a orientação da próxima quinzena.</p></div>
+<div class="grade tres">
+ <?php foreach ($alunos as $a) {
+    cartao($a['concurso_alvo'],$a['nome'],'Consultar planos','/planos?aluno='.(int)$a['id']);
+ } ?>
+</div>
+<?php if (!$alunos) aviso('Cadastre um aluno para elaborar o primeiro plano.'); botao('Cadastrar aluno','/alunos/criar'); ?>

@@ -1,40 +1,20 @@
-<section class="apresentacao">
-    <h2>Bem-vindo ao MentoriaGestor</h2>
-
-    <p>
-        Sistema desenvolvido para facilitar o gerenciamento e o
-        acompanhamento de alunos de mentoria para concursos públicos.
-    </p>
-</section>
-
-<section class="painel">
-
-    <?php if (in_array($_SESSION['usuario']['perfil'], ['administrador', 'mentor'], true)): ?>
-
-        <article class="card">
-            <h3>Alunos</h3>
-            <p>Gerencie os alunos cadastrados na mentoria.</p>
-            <a href="/meu-projeto-web/public/alunos">Acessar alunos</a>
-        </article>
-
-    <?php endif; ?>
-
-    <article class="card">
-        <h3>Concursos</h3>
-        <p>Consulte e organize os concursos-alvo dos alunos.</p>
-        <a href="/meu-projeto-web/public/concursos">Acessar concursos</a>
-    </article>
-
-    <article class="card">
-        <h3>Disciplinas</h3>
-        <p>Organize as disciplinas estudadas por cada aluno.</p>
-        <a href="/meu-projeto-web/public/disciplinas">Acessar disciplinas</a>
-    </article>
-
-    <article class="card">
-        <h3>Relatórios</h3>
-        <p>Acompanhe os relatórios semanais e quinzenais.</p>
-        <a href="/meu-projeto-web/public/relatorios">Acessar relatórios</a>
-    </article>
-
+<div class="cabecalho"><div>
+ <span class="rotulo">Visão geral</span><h1>Olá, <?= e(explode(' ',Auth::usuario()['nome'])[0]) ?></h1>
+ <p><?= gestor()?'Acompanhe as metas e as ações da sua mentoria.':'Confira suas tarefas e os prazos desta quinzena.' ?></p>
+</div></div>
+<?php if (gestor()): ?>
+<div class="grade tres">
+ <?php cartao('Alunos ativos',(string)$ativos,'Ver todos os alunos','/alunos');
+ cartao('Metas dos alunos ativos',$metas.' sessões','Total por semana','/alunos');
+ cartao('Planos registrados',(string)$total,'Consultar histórico','/relatorios'); ?>
+</div>
+<?php endif; ?>
+<section class="cartao pilha">
+ <h2>Acesso rápido</h2>
+ <div class="grade tres">
+ <?php if (gestor()): botao('Gerenciar alunos','/alunos'); botao('Cadastrar aluno','/alunos/criar','secundario'); endif;
+ botao(gestor()?'Planos de ação':'Meu plano de ação','/relatorios',gestor()?'secundario':''); ?>
+ </div>
+ <div class="acoes"><a class="interativo" href="<?= e(url('/concursos')) ?>">Concursos</a>
+ <a class="interativo" href="<?= e(url('/disciplinas')) ?>">Disciplinas</a></div>
 </section>
